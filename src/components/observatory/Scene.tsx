@@ -13,6 +13,11 @@ import Atmosphere from "./Atmosphere";
 import Moon from "./Moon";
 import PostProcessing from "./PostProcessing";
 import Saturn from "./Saturn";
+import BlackHole from "./BlackHole";
+import Nebula from "./Nebula";
+import FloatingDust from "./FloatingDust";
+import ExplorerControls from "./camera/ExplorerControls";
+import EarthExplorer from "./celestial/Eaarth/EarthExplorer";
 
 export default function Scene() {
   return (
@@ -20,9 +25,11 @@ export default function Scene() {
       <Lights />
       <EnvironmentMap />
       <CameraRig />
+      <EarthExplorer />
+      <ExplorerControls />
       <Galaxy />
       <Stars />
-    
+      <FloatingDust />
       <ShootingStars />
 
 
@@ -30,6 +37,7 @@ export default function Scene() {
       <Earth position={[-1.2, 0.25, 0]} />
       <Moon />
       <Saturn />
+      <BlackHole />
       <PostProcessing />
 
     </>

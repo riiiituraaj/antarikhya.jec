@@ -7,8 +7,17 @@ import * as THREE from "three";
 
 import SaturnRing from "./SaturnRing";
 
+import { useObservatory } from "@/store/useObservatory";
+
 export default function Saturn() {
+  const orbitRef = useRef<THREE.Group>(null);
   const saturnRef = useRef<THREE.Mesh>(null);
+
+  const hovered = useObservatory((s) => s.hovered);
+  const selected = useObservatory((s) => s.selected);
+
+  const setHovered = useObservatory((s) => s.setHovered);
+  const setSelected = useObservatory((s) => s.setSelected);
 
   const texture = useTexture(
     "/textures/saturn/saturn.jpg"
@@ -16,34 +25,63 @@ export default function Saturn() {
 
   texture.colorSpace = THREE.SRGBColorSpace;
 
-  useFrame((_, delta) => {
-    if (!saturnRef.current) return;
+  useFrame((state, delta) => {
+    if (orbitRef.current) {
+      orbitRef.current.rotation.y += delta * 0.02;
+    }
 
-    saturnRef.current.rotation.y += delta * 0.025;
+    if (saturnRef.current) {
+      saturnRef.current.rotation.y += delta * 0.03;
+
+      saturnRef.current.position.y =
+        Math.sin(state.clock.elapsedTime * 0.35) * 0.08;
+
+      const scale =
+        hovered === "saturn" || selected === "saturn"
+          ? 1.05
+          : 1;
+
+      saturnRef.current.scale.lerp(
+        new THREE.Vector3(scale, scale, scale),
+        0.08
+      );
+    }
   });
 
   return (
-    <group
-      position={[12, 4, -8]}
-      rotation={[0.45, 0.25, 0]}
-    >
-      <mesh
-        ref={saturnRef}
-        castShadow
-        receiveShadow
+    <group ref={orbitRef}>
+      <group
+        position={[10, 2, -15]}
+        rotation={[0.45, 0.25, 0]}
       >
-        <sphereGeometry args={[1.15, 128, 128]} />
+        <mesh
+          ref={saturnRef}
+          castShadow
+          receiveShadow
+          onPointerOver={() => {
+            document.body.style.cursor = "pointer";
+            setHovered("saturn");
+          }}
+          onPointerOut={() => {
+            document.body.style.cursor = "default";
+            setHovered(null);
+          }}
+          onClick={() => setSelected("saturn")}
+        >
+          <sphereGeometry args={[1.15, 128, 128]} />
 
-        <meshPhysicalMaterial
-          map={texture}
-          roughness={1}
-          metalness={0}
-          clearcoat={0.05}
-          envMapIntensity={1}
-        />
-      </mesh>
+          <meshPhysicalMaterial
+            map={texture}
+            roughness={0.95}
+            metalness={0}
+            clearcoat={0.08}
+            clearcoatRoughness={0.3}
+            envMapIntensity={1.5}
+          />
+        </mesh>
 
-      <SaturnRing />
+        <SaturnRing />
+      </group>
     </group>
   );
 }
