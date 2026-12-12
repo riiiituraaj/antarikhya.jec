@@ -262,7 +262,7 @@ export default function Story() {
             <ArrowUp />
           </a>
           <span className="odyssey-credit">
-            <Sparkles size={14} aria-hidden="true" />
+           
             <span>
               Designed &amp; Developed by <strong>Ritu Raj Bora</strong>
             </span>
