@@ -58,7 +58,7 @@ function EarthGlobe({ landmarks }: { landmarks: boolean }) {
   );
 }
 
-function SaturnGlobe() {
+export function SaturnGlobe() {
   const [surface, rings] = useMaps([
     "/textures/saturn/saturn_2k.webp",
     "/textures/saturn/saturn_ring_2k.webp",
