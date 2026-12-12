@@ -67,8 +67,8 @@ function AdaptiveResolution() {
     window.count++;
     window.total += delta;
     if (window.count === 20) {
-      if (window.total / window.count > 0.026 && gl.getPixelRatio() > 0.72) {
-        setDpr(Math.max(0.72, gl.getPixelRatio() * 0.8));
+      if (window.total / window.count > 0.026 && gl.getPixelRatio() > 1) {
+        setDpr(Math.max(1, gl.getPixelRatio() * 0.8));
       }
       window.count = 0;
       window.total = 0;
@@ -146,7 +146,7 @@ export default function JourneyCanvas(props: Props) {
           far: 10,
         }}
         frameloop="demand"
-        dpr={[1, 1.35]}
+        dpr={[1, 2]}
         gl={{
           alpha: true,
           antialias: true,

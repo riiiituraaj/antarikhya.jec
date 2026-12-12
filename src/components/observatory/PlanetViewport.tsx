@@ -56,7 +56,7 @@ export default function PlanetViewport({
           <Canvas
             key={target === "overview" ? "wide" : "close"}
             frameloop="demand"
-            dpr={[1, 1.35]}
+            dpr={[1, 2]}
             camera={{
               position: [0, 0, target === "overview" ? 6.9 : 3.9],
               fov: 42,

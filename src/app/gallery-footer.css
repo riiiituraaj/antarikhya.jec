@@ -355,3 +355,18 @@
 .footer-bottom a:hover {
   color: white;
 }
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #9ba9be;
+  white-space: nowrap;
+}
+.footer-credit svg {
+  color: #9edbff;
+  filter: drop-shadow(0 0 6px rgba(111, 190, 255, 0.55));
+}
+.footer-credit strong {
+  color: #e4efff;
+  font-weight: 500;
+}

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Sparkles } from "lucide-react";
 
 import ForumMark from "../ForumMark";
 
@@ -70,6 +70,12 @@ export default function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} ANTARIKHYA · JORHAT ENGINEERING COLLEGE</span>
+          <span className="footer-credit">
+            <Sparkles size={13} aria-hidden="true" />
+            <span>
+              Designed &amp; Developed by <strong>Ritu Raj Bora</strong>
+            </span>
+          </span>
           <a href="#hero">Return to Earth ↑</a>
         </div>
       </div>
