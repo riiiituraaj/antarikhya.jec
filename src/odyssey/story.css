@@ -583,6 +583,27 @@ footer {
 footer address {
   font-style: normal;
 }
+footer .odyssey-credit {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(198, 221, 255, 0.13);
+  color: #a4b1c5;
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: 0.025em;
+}
+footer .odyssey-credit svg {
+  color: #9adbe6;
+  filter: drop-shadow(0 0 7px rgba(111, 190, 255, 0.5));
+}
+footer .odyssey-credit strong {
+  color: #e7c99d;
+  font-weight: 500;
+}
 @media (max-width: 1150px) {
   .leaders button {
     flex-direction: column;

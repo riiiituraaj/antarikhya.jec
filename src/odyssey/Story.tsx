@@ -5,6 +5,7 @@ import {
   Mail,
   Telescope,
   BookOpen,
+  Sparkles,
 } from "lucide-react";
 import { aboutCards } from "@/data/about";
 import { events } from "@/data/events";
@@ -260,6 +261,12 @@ export default function Story() {
           <a href="#hero" className="glass round" aria-label="Return to Earth">
             <ArrowUp />
           </a>
+          <span className="odyssey-credit">
+            <Sparkles size={14} aria-hidden="true" />
+            <span>
+              Designed &amp; Developed by <strong>Ritu Raj Bora</strong>
+            </span>
+          </span>
         </footer>
       </section>
     </>
