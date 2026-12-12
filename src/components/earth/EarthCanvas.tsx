@@ -4,7 +4,6 @@ import { Canvas } from "@react-three/fiber";
 import {
   Environment,
   OrbitControls,
-  PerspectiveCamera,
 } from "@react-three/drei";
 
 import Earth from "./Earth";

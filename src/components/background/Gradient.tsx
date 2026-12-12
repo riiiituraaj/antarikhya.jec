@@ -1,4 +1,3 @@
-import Background from "@/components/background";
 import Hero from "@/components/hero";
 import Navbar from "@/components/layout/Navbar";
 

@@ -1,18 +1,23 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 
 export default function Clouds() {
   const cloudRef = useRef<THREE.Mesh>(null);
 
-  const texture = useLoader(
+  const sourceTexture = useLoader(
     THREE.TextureLoader,
     "/textures/earth/clouds.jpg"
   );
 
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const texture = useMemo(() => {
+    const map = sourceTexture.clone();
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.needsUpdate = true;
+    return map;
+  }, [sourceTexture]);
 
   useFrame((_, delta) => {
     if (!cloudRef.current) return;

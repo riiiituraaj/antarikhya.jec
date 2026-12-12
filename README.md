@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Antarikhya–JEC · The Infinite Odyssey
 
-## Getting Started
+A Next.js App Router site for the Space Forum of Jorhat Engineering College. The project uses React, TypeScript, WebGL 2, Three.js math, local fonts and the forum’s own assets. The journey works without a GPU through a still-image presentation.
 
-First, run the development server:
+![The opening view of Earth](docs/odyssey/hero.jpg)
 
-```bash
+## Run locally
+
+The verified environment used Node 24.18.0 and npm 12.2.3 on Windows. In a fresh checkout, install from the existing lockfile.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the homepage](http://localhost:3000) or [the standalone Observatory](http://localhost:3000/observatory?body=moon). No API key is needed. The default metadata origin is set in `src/constants/site.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verify
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run lint
+node --test tests/odyssey.test.mjs
+npm run build
+npm start
+```
 
-## Learn More
+The tests use Node’s native TypeScript support. The app uses its existing Next.js scripts.
 
-To learn more about Next.js, take a look at the following resources:
+## Visit and edit
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Use the top menu for direct chapter links and motion preferences. Sound is opt-in. Drag a world to rotate it. Scroll the page normally. Open the Observatory to zoom, change viewing angle, inspect a landmark or adjust lunar lighting. The eye button hides the controls.
+- Use the arrow keys or on-screen buttons to turn a body. Use plus and minus to zoom. Escape closes dialogs. The standalone viewer accepts `?body=earth`, `moon`, `saturn` or `hole`.
+- Edit the club story and event descriptions in `src/odyssey/Story.tsx`. The history, session rosters, newsletter records and email helper live in `src/odyssey/content.ts`. Add a session with the same structure to activate the session selector. Put verified issue files under `public` and add their title, date and public path to `issues` to enable read and download links.
+- The camera path is in `src/odyssey/scene.ts`. Keep its chapter order in sync with the section IDs. Rendering and controls are in `director.ts`, `renderer.ts` and `shaders.ts`. The older home and scene components are preserved for reference. See [implementation and QA notes](docs/odyssey.md) for the active file list, open content questions, measurements and limitations.

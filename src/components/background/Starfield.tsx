@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 type Star = {
   id: number;
@@ -11,18 +11,14 @@ type Star = {
 };
 
 export default function StarField() {
-  const [stars, setStars] = useState<Star[]>([]);
-
-  useEffect(() => {
-    const generatedStars = Array.from({ length: 180 }, (_, i) => ({
+  const stars = useMemo<Star[]>(() => {
+    return Array.from({ length: 180 }, (_, i) => ({
       id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * 2 + 1,
-      opacity: Math.random() * 0.8 + 0.2,
+      left: `${randomValue(i * 4 + 1709) * 100}%`,
+      top: `${randomValue(i * 4 + 1710) * 100}%`,
+      size: randomValue(i * 4 + 1711) * 2 + 1,
+      opacity: randomValue(i * 4 + 1712) * 0.8 + 0.2,
     }));
-
-    setStars(generatedStars);
   }, []);
 
   return (
@@ -42,4 +38,9 @@ export default function StarField() {
       ))}
     </>
   );
+}
+
+function randomValue(seed: number) {
+  const value = Math.sin(seed * 127.1) * 43758.5453;
+  return value - Math.floor(value);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -19,11 +19,15 @@ export default function Saturn() {
   const setHovered = useObservatory((s) => s.setHovered);
   const setSelected = useObservatory((s) => s.setSelected);
 
-  const texture = useTexture(
+  const sourceTexture = useTexture(
     "/textures/saturn/saturn.jpg"
   );
-
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const texture = useMemo(() => {
+    const map = sourceTexture.clone();
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.needsUpdate = true;
+    return map;
+  }, [sourceTexture]);
 
   useFrame((state, delta) => {
     if (orbitRef.current) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
+import { LunarSurface } from "@/components/journey/LunarScene";
 import * as THREE from "three";
 
 import { useObservatory } from "@/store/useObservatory";
@@ -15,13 +16,6 @@ export default function Moon() {
 
   const setHovered = useObservatory((s) => s.setHovered);
   const setSelected = useObservatory((s) => s.setSelected);
-
-  const moonTexture = useLoader(
-    THREE.TextureLoader,
-    "/textures/moon/moon_8k.jpg"
-  );
-
-  moonTexture.colorSpace = THREE.SRGBColorSpace;
 
   useFrame((state, delta) => {
     if (orbitRef.current) {
@@ -66,13 +60,7 @@ export default function Moon() {
         }}
         onClick={() => setSelected("moon")}
       >
-        <sphereGeometry args={[0.55, 96, 96]} />
-
-        <meshStandardMaterial
-          map={moonTexture}
-          roughness={0.95}
-          metalness={0}
-        />
+        <LunarSurface radius={0.55} />
       </mesh>
     </group>
   );

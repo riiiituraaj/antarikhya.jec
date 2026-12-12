@@ -1,12 +1,17 @@
 "use client";
 
+import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
 export default function SaturnRing() {
-  const ring = useTexture("/textures/saturn/saturn_ring.png");
-
-  ring.colorSpace = THREE.SRGBColorSpace;
+  const sourceRing = useTexture("/textures/saturn/saturn_ring.png");
+  const ring = useMemo(() => {
+    const texture = sourceRing.clone();
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }, [sourceRing]);
 
   return (
     <mesh

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -8,8 +8,8 @@ export default function Earth() {
   const earthRef = useRef<THREE.Mesh>(null);
 
   const [
-    dayTexture,
-    nightTexture,
+    daySource,
+    nightSource,
     normalTexture,
   ] = useLoader(THREE.TextureLoader, [
     "/textures/earth/earth_day.jpg",
@@ -17,8 +17,15 @@ export default function Earth() {
     "/textures/earth/earth_normal.jpg",
   ]);
 
-  dayTexture.colorSpace = THREE.SRGBColorSpace;
-  nightTexture.colorSpace = THREE.SRGBColorSpace;
+  const [dayTexture, nightTexture] = useMemo(() => {
+    const day = daySource.clone();
+    const night = nightSource.clone();
+    day.colorSpace = THREE.SRGBColorSpace;
+    night.colorSpace = THREE.SRGBColorSpace;
+    day.needsUpdate = true;
+    night.needsUpdate = true;
+    return [day, night];
+  }, [daySource, nightSource]);
 
   useFrame((state, delta) => {
     if (!earthRef.current) return;

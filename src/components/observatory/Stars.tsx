@@ -21,12 +21,17 @@ export default function Stars() {
       new THREE.Color("#dbeafe"),
       new THREE.Color("#fff7cc"),
     ];
+    let seed = 1801;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
 
     for (let i = 0; i < COUNT; i++) {
-      const r = 180 + Math.random() * 450;
+      const r = 180 + random() * 450;
 
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
 
       positions[i * 3] =
         r * Math.sin(phi) * Math.cos(theta);
@@ -38,7 +43,7 @@ export default function Stars() {
         r * Math.sin(phi) * Math.sin(theta);
 
       const c =
-        palette[Math.floor(Math.random() * palette.length)];
+        palette[Math.floor(random() * palette.length)];
 
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;

@@ -12,10 +12,6 @@ export const navigation = [
     href: "#events",
   },
   {
-    name: "Projects",
-    href: "#projects",
-  },
-  {
     name: "Gallery",
     href: "#gallery",
   },

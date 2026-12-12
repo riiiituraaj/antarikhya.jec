@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 type Particle = {
   id: number;
@@ -9,16 +9,12 @@ type Particle = {
 };
 
 export default function ParticleField() {
-  const [particles, setParticles] = useState<Particle[]>([]);
-
-  useEffect(() => {
-    const generatedParticles = Array.from({ length: 30 }, (_, i) => ({
+  const particles = useMemo<Particle[]>(() => {
+    return Array.from({ length: 30 }, (_, i) => ({
       id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
+      left: `${randomValue(i * 2 + 913) * 100}%`,
+      top: `${randomValue(i * 2 + 914) * 100}%`,
     }));
-
-    setParticles(generatedParticles);
   }, []);
 
   return (
@@ -42,4 +38,9 @@ export default function ParticleField() {
       ))}
     </>
   );
+}
+
+function randomValue(seed: number) {
+  const value = Math.sin(seed * 127.1) * 43758.5453;
+  return value - Math.floor(value);
 }

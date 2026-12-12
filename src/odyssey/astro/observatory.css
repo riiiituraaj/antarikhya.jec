@@ -1,0 +1,966 @@
+/* Scope all controls to the fixed Observatory. */
+.observatoryUI {
+  --top: clamp(12px, 3dvh, 42px);
+  --inset: clamp(12px, 3.8vw, 84px);
+  --rail: calc(var(--top) + 62px);
+  font-size: 14px;
+  color: var(--silver);
+}
+.observatoryUI button svg,
+.atlas label svg {
+  width: 18px;
+  height: 18px;
+}
+.observatoryUI button,
+.observatoryUI select {
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.observatoryUI button:hover,
+.observatoryUI a,
+.observatoryUI summary,
+.observatoryUI h3,
+.observatoryUI strong {
+  color: var(--gold);
+}
+.observatoryUI select,
+.observatoryUI input {
+  color: #f3f6ff;
+  accent-color: var(--gold);
+  max-width: 100%;
+  min-width: 0;
+}
+.observatoryUI input[type="range"] {
+  display: block;
+  margin: 8px 0;
+  width: 100%;
+  cursor: ew-resize;
+}
+.observatoryUI input:not([type="range"], [type="checkbox"]),
+.observatoryUI select {
+  background: #080f1c;
+  border: 1px solid var(--edge);
+  padding: 7px;
+  border-radius: 12px;
+}
+.observatoryUI select {
+  cursor: pointer;
+}
+.observatoryUI :focus-visible {
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+.observatoryUI .viewer-top {
+  top: var(--top);
+  left: var(--inset);
+  right: var(--inset);
+  z-index: 6;
+  pointer-events: none;
+}
+.viewer-top > * {
+  pointer-events: auto;
+}
+.observatoryUI .cta {
+  color: white;
+}
+.observatoryUI .round,
+.observatoryUI .cta {
+  min-height: 44px;
+  height: 44px;
+}
+.observatoryUI .round {
+  width: 44px;
+}
+.modeTabs,
+.atlas,
+.flight,
+.simActions,
+.timeDock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  display: flex;
+  align-items: center;
+}
+.modeTabs {
+  padding: 4px;
+}
+.modeTabs button {
+  padding: 8px 23px;
+  border-radius: 50px;
+  font-weight: 500;
+}
+.observatoryUI .modeTabs [aria-pressed="true"] {
+  background: #e7c99d20;
+  color: #ffe3b9;
+  box-shadow: inset 0 0 0 1px #f7d4994a;
+}
+.atlas,
+.flight {
+  top: var(--rail);
+  z-index: 3;
+}
+.atlas {
+  padding: 4px 9px 4px 6px;
+}
+.atlas > div {
+  position: relative;
+  display: flex;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+.atlas button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 32px;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.atlas button[aria-pressed="true"],
+.atlas button:hover {
+  opacity: 1;
+}
+.atlas label {
+  position: relative;
+  padding: 9px;
+}
+.atlas label select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.atlas label:focus-within {
+  outline: 2px solid var(--cyan);
+}
+.globe {
+  display: block;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: center / auto 100%;
+  box-shadow: inset -5px -3px 7px #000a;
+}
+.atlas i {
+  width: 20px;
+  transition: scale 0.42s;
+}
+.atlas [aria-pressed="true"] i {
+  scale: 1.32;
+}
+.atlas .sun {
+  box-shadow: 0 0 10px #ff9a45ad;
+}
+.atlas .hole {
+  background-size: cover;
+}
+.atlas .saturn {
+  position: relative;
+}
+.atlas .saturn:after {
+  content: "";
+  position: absolute;
+  inset: 34% -28%;
+  border: 1px solid #dfbe8b;
+  border-radius: 100%;
+  rotate: -24deg;
+}
+.caption {
+  position: absolute;
+  left: 5vw;
+  top: 47%;
+  animation: reveal 0.48s ease-out;
+  pointer-events: none;
+}
+.caption h1,
+.reader h2,
+.science h2 {
+  font: 400 clamp(36px, 4vw, 76px)/1.06 var(--font-space);
+  letter-spacing: -0.056em;
+  color: white;
+  margin: 8px 0;
+}
+.caption small,
+.reader small,
+.timeDock > p,
+.simActions,
+.minor,
+.tools > p,
+.science summary {
+  font: 11px/1.6 var(--font-ibm-mono);
+  letter-spacing: 0.07em;
+}
+.caption small,
+.reader small {
+  display: block;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.caption button {
+  pointer-events: auto;
+  padding: 8px 0;
+}
+.observatoryUI .tools {
+  bottom: max(3dvh, env(safe-area-inset-bottom));
+  gap: 9px;
+}
+.minor,
+.minor label,
+.quick,
+.choices,
+.checks label,
+.science > label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.minor button,
+.minor select {
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+.minor input {
+  max-width: 100px;
+}
+.observatoryUI .tools select,
+.flight select,
+.timeDock select,
+.timeDock input[type="date"],
+.chapterBar select {
+  border: none;
+  background: transparent;
+}
+.observatoryUI option {
+  background: #101827;
+}
+.observatoryUI .facts,
+.reader,
+.science {
+  --base: rgba(6, 12, 25, 0.9);
+  border-radius: 28px;
+  position: absolute;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: #cad6e7;
+}
+.observatoryUI .facts {
+  top: calc(var(--rail) + 65px);
+  max-height: calc(100dvh - var(--rail) - 200px);
+}
+.reader {
+  top: calc(var(--rail) + 72px);
+  right: var(--inset);
+  bottom: 4dvh;
+  width: 40vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: reveal 0.46s ease-out;
+}
+.reader article,
+.science {
+  overflow: auto;
+  scrollbar-width: thin;
+  line-height: 1.72;
+  font-size: clamp(15px, 1.08vw, 19px);
+  padding: clamp(18px, 2.3vw, 46px);
+  animation: reveal 0.4s ease-out;
+}
+.reader article {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.reader article:focus-visible {
+  outline-offset: -4px;
+}
+.chapterBar {
+  border-bottom: 1px solid var(--edge);
+  padding: 6px 16px;
+  gap: 7px;
+}
+.chapterBar select {
+  flex: 1;
+  font-size: 15px;
+}
+.chapterBar button,
+.science .row > button,
+.simZoom button,
+.playback button,
+.flight button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+}
+.chapterBar button {
+  font-size: 22px;
+}
+.reader h2,
+.science h2 {
+  font-size: clamp(32px, 3vw, 55px);
+  margin-bottom: 0.45em;
+}
+.reader h3,
+.science h3 {
+  font: 500 22px var(--font-space);
+  margin: 18px 0 7px;
+}
+.reader p,
+.science p {
+  margin: 10px 0 18px;
+}
+.reader .fine,
+.reader figcaption,
+.science figcaption,
+.science p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.reader section,
+.reader details,
+.reader dl div,
+.science dl div,
+.science details {
+  border-top: 1px solid var(--edge);
+  padding: 12px 0;
+}
+.reader summary,
+.science summary {
+  padding: 4px 0;
+}
+.reader dd,
+.science dd {
+  color: #fff;
+  margin: 0;
+  text-align: right;
+}
+.reader dl div,
+.science dl div {
+  gap: 14px;
+  font-size: 14px;
+}
+.reader table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 13px;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+.reader th,
+.reader td {
+  border-bottom: 1px solid var(--edge);
+  text-align: right;
+  padding: 8px 3px;
+}
+.reader th:first-child {
+  text-align: left;
+  color: #fff;
+  font-weight: 400;
+}
+.quick {
+  gap: 24px;
+  padding: 12px 0;
+}
+.quick strong {
+  font: 400 clamp(20px, 2vw, 42px) var(--font-space);
+  color: white;
+}
+.quick small {
+  margin-top: 5px;
+  font-size: 10px;
+}
+.choices,
+.chapterLinks,
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+}
+.choices button,
+.chapterLinks button {
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+}
+.sizes {
+  overflow: auto;
+  touch-action: pan-x pan-y;
+}
+.sizes > div {
+  display: flex;
+  margin: 14px 0;
+}
+.sizes > div > div {
+  width: 50%;
+}
+.sizes .globe,
+.dayGlobe .globe {
+  position: relative;
+  box-shadow: none;
+}
+.sizes .globe:after,
+.dayGlobe .globe:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    transparent 20%,
+    #01030dc9 80%
+  );
+}
+.sizes .globe {
+  margin: auto;
+  display: block;
+}
+.sizes > div > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.observatoryUI [role="img"] {
+  width: 100%;
+  max-height: 240px;
+  display: block;
+  margin: 12px auto;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+.system,
+.system canvas,
+.sim {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  overflow: hidden;
+}
+.system {
+  animation: reveal 0.8s ease-out;
+}
+.system canvas {
+  cursor: grab;
+}
+.system canvas:active {
+  cursor: grabbing;
+}
+.orbitLabel {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -100%);
+  font: 12px var(--font-ibm-mono);
+  text-shadow: 0 1px 4px #000;
+  color: #d1dbec;
+  padding: 6px;
+}
+.orbitLabel.target {
+  color: var(--gold);
+}
+.orbitLabel.pin:after {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--dot) - 3px);
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+.flight {
+  padding: 3px 7px;
+}
+.simActions {
+  top: calc(var(--rail) + 52px);
+  gap: 20px;
+  z-index: 2;
+}
+.simActions button {
+  padding: 6px;
+}
+.simZoom {
+  position: absolute;
+  left: var(--inset);
+  top: 42%;
+  z-index: 2;
+}
+.timeDock {
+  z-index: 2;
+  display: grid;
+  text-align: center;
+  bottom: max(2.6dvh, env(safe-area-inset-bottom));
+  width: min(428px, 94vw);
+  animation: reveal 0.8s ease-out;
+}
+.timeDock > p {
+  margin: 6px 0;
+  text-shadow: 0 1px 4px black;
+  letter-spacing: 0;
+}
+.timeDock > .glass {
+  padding: 8px 18px 10px;
+  border-radius: 30px;
+}
+.dateRow {
+  font: 13px var(--font-ibm-mono);
+  color: #fff;
+}
+.dateRow button {
+  padding: 5px 8px;
+  color: var(--gold);
+}
+.observatoryUI .scrubber {
+  height: 12px;
+  margin: 3px 0 5px;
+}
+.playback .play {
+  background: var(--gold);
+  color: #071225;
+}
+.playback .play:hover {
+  color: #0a463b;
+}
+.science {
+  right: var(--inset);
+  top: calc(var(--rail) + 7px);
+  width: min(370px, 92vw);
+  bottom: var(--top);
+  z-index: 4;
+  padding: 21px;
+}
+.science > label {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.science .row {
+  gap: 5px;
+}
+.science h2 {
+  font-size: 30px;
+}
+.science summary {
+  font-size: 13px;
+}
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: 13px;
+}
+.checks label {
+  gap: 5px;
+  min-height: 32px;
+}
+.dayGlobe {
+  width: 66%;
+  margin: 20px auto;
+}
+.dayGlobe .globe:after {
+  background: linear-gradient(90deg, #0002 44%, #000e 56%);
+}
+.staticSystem {
+  position: absolute;
+  inset: 25% 5% 24%;
+  display: grid;
+  justify-items: center;
+}
+.staticSystem svg {
+  height: 100%;
+  max-width: 95%;
+  max-height: 40vh;
+}
+@media (max-width: 1150px) {
+  .atlas {
+    width: 94vw;
+  }
+  .caption h1 {
+    font-size: 34px;
+  }
+  .caption small {
+    max-width: 20vw;
+  }
+  .science {
+    top: calc(var(--rail) + 54px);
+  }
+}
+@media (max-width: 920px) {
+  .modeTabs button {
+    padding: 8px 14px;
+  }
+  .observatoryUI .viewer-top > .row {
+    gap: 4px;
+  }
+  .observatoryUI .cta span {
+    display: none;
+  }
+  .observatoryUI .cta {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 849px) and (max-aspect-ratio: 1.35) {
+  .reader {
+    top: 48%;
+    left: var(--inset);
+    width: auto;
+    bottom: 2dvh;
+  }
+  .caption {
+    top: auto;
+    bottom: 19dvh;
+    text-align: center;
+    left: 0;
+    right: 0;
+  }
+  .caption h1 {
+    font-size: 29px;
+    margin: 0;
+  }
+  .caption small {
+    max-width: none;
+    font-size: 10px;
+  }
+  .caption button {
+    display: none;
+  }
+  .science {
+    bottom: 164px;
+  }
+}
+@media (max-width: 700px) {
+  .observatoryUI {
+    --rail: calc(var(--top) + 55px);
+  }
+  .modeTabs button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .observatoryUI .round,
+  .observatoryUI .cta {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  .viewer-top .expandView,
+  .viewer-top button[aria-label="Information"] {
+    position: fixed;
+    top: calc(var(--rail) + 57px);
+    right: var(--inset);
+  }
+  .viewer-top button[aria-label="Information"] {
+    top: calc(var(--rail) + 99px);
+  }
+  .atlas button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .atlas label {
+    padding: 6px;
+  }
+  .atlas i {
+    width: 18px;
+  }
+  .minor {
+    gap: 4px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .minor button,
+  .minor select {
+    padding: 6px;
+  }
+  .minor input {
+    max-width: 70px;
+  }
+  .toolset button {
+    min-width: 38px;
+    padding: 8px;
+  }
+  .toolset span {
+    display: none;
+  }
+  .observatoryUI .reader h2 {
+    font-size: 30px;
+  }
+  .reader .row {
+    gap: 6px;
+  }
+  .science {
+    left: var(--inset);
+    width: auto;
+    top: calc(var(--rail) + 56px);
+    padding: 16px;
+    z-index: 5;
+  }
+  .flight select {
+    font-size: 13px;
+    padding: 5px;
+  }
+  .flight button {
+    width: 36px;
+  }
+  .flight {
+    max-width: 98vw;
+  }
+  .timeDock > .glass {
+    padding: 6px 10px;
+  }
+  .dateRow,
+  .playback select {
+    font-size: 12px;
+  }
+  .playback button {
+    width: 34px;
+    height: 36px;
+  }
+  .timeDock > p {
+    font-size: 10px;
+  }
+  .simZoom button {
+    width: 36px;
+    height: 38px;
+  }
+  .simActions {
+    gap: 12px;
+  }
+  .observatoryUI .facts {
+    left: 4%;
+    width: 80%;
+    top: calc(var(--rail) + 57px);
+  }
+}
+@media (max-height: 650px) {
+  .observatoryUI {
+    --top: 8px;
+    --rail: 56px;
+  }
+  .caption {
+    display: none;
+  }
+  .observatoryUI .tools {
+    bottom: 7px;
+    gap: 0;
+  }
+  .atlas button {
+    padding-block: 5px;
+  }
+  .Discover .reader {
+    top: 112px;
+    bottom: 6px;
+  }
+  .science {
+    top: 102px;
+    bottom: 4px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .observatoryUI {
+    --inset: 10px;
+  }
+  .atlas {
+    width: 29vw;
+    left: 10px;
+    transform: none;
+  }
+  .caption {
+    display: none;
+  }
+  .modeTabs button {
+    padding: 5px 10px;
+  }
+  .observatoryUI .tools {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+  .toolset button {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+  .Discover .reader {
+    top: 64px;
+    width: 44vw;
+  }
+  .observatoryUI .facts {
+    top: 62px;
+    right: 8px;
+    max-height: calc(100dvh - 150px);
+  }
+  .flight {
+    left: 10px;
+    transform: none;
+    font-size: 12px;
+    padding: 1px;
+  }
+  .simActions {
+    left: 22px;
+    transform: none;
+  }
+  .timeDock {
+    left: auto;
+    right: 10px;
+    transform: none;
+    width: 324px;
+    bottom: 4px;
+  }
+  .timeDock > .glass {
+    padding: 4px 10px;
+  }
+  .playback button {
+    height: 32px;
+    width: 32px;
+  }
+  .timeDock > p {
+    font-size: 10px;
+  }
+  .science {
+    top: 57px;
+    bottom: 6px;
+    left: auto;
+    right: 10px;
+    width: 45vw;
+  }
+  .viewer-top .expandView,
+  .viewer-top button[aria-label="Information"] {
+    position: static;
+  }
+}
+.sim.returning {
+  animation: flyIn 0.85s ease-in-out both;
+  pointer-events: none;
+}
+@keyframes flyIn {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.sim:not(.returning) .timeDock {
+  animation: reveal 0.6s 0.35s both;
+}
+.observatoryUI .reader,
+.observatoryUI .science,
+.observatoryUI .facts {
+  scrollbar-color: #738297 #121829;
+}
+.observatoryUI input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+.viewer:has(.sim) .viewer-top .expandView {
+  display: flex;
+}
+.observatoryUI .reader details[open] summary {
+  margin-bottom: 7px;
+}
+.observatoryUI .reader details[open] small {
+  letter-spacing: 0.06em;
+}
+.staticSystem {
+  background: #030712eb;
+  border-radius: 22px;
+}
+.odyssey:has(.staticSystem):after {
+  opacity: 0;
+}
+@media (max-width: 700px) {
+  .viewer:has(.sim) .viewer-top .expandView {
+    top: calc(var(--rail) + 100px);
+  }
+  .viewer:has(.science) .viewer-top .expandView {
+    display: none;
+  }
+  .viewer:has(.facts) .viewer-top .expandView {
+    display: none;
+  }
+  .science .checks label {
+    min-height: 36px;
+  }
+  .flight select {
+    max-width: 100px;
+  }
+  .simZoom {
+    left: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .modeTabs button {
+    padding-inline: 7px;
+  }
+  .viewer-top .round,
+  .viewer-top .cta {
+    width: 32px;
+    min-height: 32px;
+    height: 32px;
+  }
+  .minor {
+    gap: 1px;
+  }
+  .minor label {
+    gap: 4px;
+  }
+  .minor input {
+    max-width: 65px;
+  }
+  .timeDock > .glass {
+    padding-inline: 7px;
+  }
+  .timeDock > p {
+    letter-spacing: -0.02em;
+  }
+  .timeDock select {
+    padding-inline: 1px;
+  }
+  .science {
+    bottom: 146px;
+  }
+  .atlas label,
+  .atlas button {
+    min-height: 32px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .Discover .reader {
+    top: 48%;
+  }
+  .viewer:has(.sim) .science {
+    bottom: 140px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .simZoom {
+    top: 36%;
+  }
+  .simActions {
+    top: 92px;
+  }
+  .dateRow {
+    font-size: 12px;
+  }
+  .timeDock .dateRow input {
+    padding: 1px 3px;
+  }
+  .timeDock small {
+    display: none;
+  }
+}

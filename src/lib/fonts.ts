@@ -1,21 +1,21 @@
-import {
-  Inter,
-  Space_Grotesk,
-  IBM_Plex_Mono,
-} from "next/font/google";
+import localFont from "next/font/local";
 
-export const inter = Inter({
-  subsets: ["latin"],
+export const inter = localFont({
+  src: "./type/inter.woff2",
   variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
 });
-
-export const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+export const spaceGrotesk = localFont({
+  src: "./type/space.woff2",
   variable: "--font-space",
+  weight: "300 700",
+  display: "swap",
 });
-
-export const ibmMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
+export const ibmMono = localFont({
+  src: "./type/mono.woff2",
+  variable: "--font-ibm-mono",
+  weight: "400",
+  preload: false,
+  display: "swap",
 });

@@ -1,29 +1,30 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { Menu } from "lucide-react";
+import { forwardRef } from "react";
+import { Menu, X } from "lucide-react";
 
-export default function NavMobile() {
+type NavMobileProps = {
+  open: boolean;
+  onToggle: () => void;
+};
+
+const NavMobile = forwardRef<HTMLButtonElement, NavMobileProps>(function NavMobile(
+  { open, onToggle },
+  ref,
+) {
   return (
     <button
-      
-  className={cn(
-    "flex",
-    "h-11",
-    "w-11",
-    "items-center",
-    "justify-center",
-    "rounded-full",
-    "border",
-    "border-white/10",
-    "bg-white/5",
-    "backdrop-blur-xl",
-    "lg:hidden"
-  )}
->
-      aria-label="Open navigation menu"
-    
-      <Menu size={18} />
+      ref={ref}
+      className="menu-toggle"
+      type="button"
+      aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+      aria-expanded={open}
+      aria-controls="mobile-navigation"
+      onClick={onToggle}
+    >
+      {open ? <X size={19} /> : <Menu size={19} />}
     </button>
   );
-}
+});
+
+export default NavMobile;

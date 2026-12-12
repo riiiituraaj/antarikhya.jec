@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -11,7 +11,6 @@ import EarthMaterial from "./EarthMaterial";
 
 import { useObservatory } from "@/store/useObservatory";
 import { useExplorer } from "@/store/useExplorer";
-import PlanetLabel from "./ui/PlanetLabel";
 import EarthHotspot from "./celestial/Eaarth/EarthHotspot";
 import { earthHotspots } from "@/lib/earthHotspots";
 
@@ -40,14 +39,21 @@ export default function Earth({
     y: 0,
   });
 
-  const [dayMap, nightMap, normalMap] = useTexture([
+  const [daySource, nightSource, normalMap] = useTexture([
     "/textures/earth/earth_day.jpg",
     "/textures/earth/earth_night.jpg",
     "/textures/earth/earth_normal.jpg",
   ]);
 
-  dayMap.colorSpace = THREE.SRGBColorSpace;
-  nightMap.colorSpace = THREE.SRGBColorSpace;
+  const [dayMap, nightMap] = useMemo(() => {
+    const day = daySource.clone();
+    const night = nightSource.clone();
+    day.colorSpace = THREE.SRGBColorSpace;
+    night.colorSpace = THREE.SRGBColorSpace;
+    day.needsUpdate = true;
+    night.needsUpdate = true;
+    return [day, night];
+  }, [daySource, nightSource]);
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;

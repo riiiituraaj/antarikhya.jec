@@ -4,10 +4,8 @@ import HeroBackground from "./HeroBackground";
 import HeroContent from "./HeroContent";
 import HeroEarthPlaceholder from "./HeroEarthPlaceholder";
 import ScrollIndicator from "./ScrollIndicator";
-import useHeroAnimation from "@/hooks/useHeroAnimation";
 
 export default function Hero() {
-  //useHeroAnimation();
 
   return (
     <section

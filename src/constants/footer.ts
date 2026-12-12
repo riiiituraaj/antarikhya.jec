@@ -33,7 +33,6 @@ export const footerLinks = [
   {
     title: "Community",
     links: [
-      { name: "Projects", href: "#projects" },
       { name: "Gallery", href: "#gallery" },
       { name: "Team", href: "#team" },
     ],

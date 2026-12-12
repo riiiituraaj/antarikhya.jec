@@ -1,6 +1,7 @@
 "use client";
 
 import GlassCard from "@/components/common/GlassCard";
+import Image from "next/image";
 
 export default function AboutImage() {
   return (
@@ -36,17 +37,12 @@ export default function AboutImage() {
         "
       >
 
-        <img
+        <Image
           src="/images/about/astronaut.png"
           alt="Astronaut"
-          className="
-          absolute
-          bottom-0
-          left-1/2
-          w-[90%]
-          -translate-x-1/2
-          object-contain
-          "
+          fill
+          sizes="(max-width: 1024px) 90vw, 520px"
+          className="absolute bottom-0 left-1/2 w-[90%] -translate-x-1/2 object-contain"
         />
 
       </div>

@@ -38,22 +38,7 @@ export default function PlanetHUD() {
         transition={{
           duration: 0.45,
         }}
-        className="
-          absolute
-          right-10
-          top-1/2
-          -translate-y-1/2
-          w-96
-          rounded-3xl
-          border
-          border-white/10
-          bg-white/10
-          p-8
-          text-white
-          shadow-[0_0_80px_rgba(0,0,0,0.45)]
-          backdrop-blur-3xl
-          z-50
-        "
+        className="observatory-hud"
       >
         <PlanetTitle
           emoji={planet.emoji}
@@ -70,18 +55,7 @@ export default function PlanetHUD() {
         ) : (
           <button
             onClick={exit}
-            className="
-              mt-8
-              w-full
-              rounded-2xl
-              border
-              border-red-500/20
-              bg-red-500/20
-              py-3
-              text-white
-              transition
-              hover:bg-red-500/30
-            "
+            className="observatory-hud-exit"
           >
             ← Back to Observatory
           </button>

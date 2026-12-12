@@ -14,7 +14,7 @@ export default function HeroDisplay() {
 
       <div className="absolute bottom-10 left-10 max-w-md">
         <h3 className="text-4xl font-bold text-white">
-          Tonight's Sky
+          Tonight&apos;s Sky
         </h3>
 
         <p className="mt-4 text-lg text-slate-300">
