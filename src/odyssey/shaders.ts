@@ -54,8 +54,10 @@ vec3 shadeEarth(vec2 p,vec3 sky){
  float distanceFromSun=(direction.x-.155)*earth.z;
  float warm=exp(-abs(distanceFromSun)*6.)*dawn;
  vec3 blue=vec3(.11,.45,1.);
- vec3 color=sky;
- if (r<1.){
+ float edgeWidth=max(.5*fwidth(r),.5/resolution.y);
+ float coverage=1.-smoothstep(1.-edgeWidth,1.+edgeWidth,r);
+ vec3 surfaceColor=sky;
+ if(r<1.+edgeWidth){
   vec3 n=normalAt(v,f);
   vec3 axis=eRot*n;
   vec2 uv=sphereUV(axis);
@@ -82,18 +84,18 @@ vec3 shadeEarth(vec2 p,vec3 sky){
   float city=sat((night.r-night.b*.63-.026)*1.52);
   vec3 lights=vec3(1.,.55,.19)*pow(city,1.14)*2.15+vec3(.18,.34,.46)*pow(city,3.);
   nightside+=lights*(1.-clouds*.52)*(1.-grazing*.64);
-  color=mix(nightside,day,noon);
-  color+=brightness*vec3(.045,.20,.49)*exp(air*.59);
-  color+=vec3(.13,.36,.72)*exp(air*2.75)*brightness;
-  color+=vec3(.65,.56,.41)*warm*grazing*grazing*(.33+cloudShape);
+  surfaceColor=mix(nightside,day,noon);
+  surfaceColor+=brightness*vec3(.045,.20,.49)*exp(air*.59);
+  surfaceColor+=vec3(.13,.36,.72)*exp(air*2.75)*brightness;
+  surfaceColor+=vec3(.65,.56,.41)*warm*grazing*grazing*(.33+cloudShape);
   float pin=length(axis-marker)*earth.z*resolution.y;
   if(marker!=vec3(0.) && pin<10.){
-   color*=.23;
-   color+=vec3(1.,.8,.47)*(1.-smoothstep(2.,3.,pin)+exp(-sq(pin-7.)));
+   surfaceColor*=.23;
+   surfaceColor+=vec3(1.,.8,.47)*(1.-smoothstep(2.,3.,pin)+exp(-sq(pin-7.)));
   }
- }else{
-  color+=brightness*(blue*.46*exp(-air*1.48)+vec3(.04,.15,.38)*exp(-air*.29));
  }
+ vec3 atmosphereColor=sky+brightness*(blue*.46*exp(-air*1.48)+vec3(.04,.15,.38)*exp(-air*.29));
+ vec3 color=mix(atmosphereColor,surfaceColor,coverage);
  color+=brightness*vec3(.47,.77,1.)*exp(-abs(air)*6.);
  color=mix(color,vec3(.99,.76,.47)+vec3(.51,.45,.41)*exp(-abs(air)),warm*exp(-abs(air)*.4));
  vec2 delta=p-(earth.xy+earth.z*vec2(.155,.9879));
@@ -114,6 +116,9 @@ vec3 shadeMoon(vec2 v,float radius){
  return sampleColor*vec3(.99,1.,1.04)*(.048+1.67*pow(diffuse,.55));
 }
 vec3 shadeSaturn(vec2 v,vec3 sky){
+ float bodyRadius=length(v);
+ float edgeWidth=max(.5*fwidth(bodyRadius),.5/resolution.y);
+ float coverage=1.-smoothstep(1.-edgeWidth,1.+edgeWidth,bodyRadius);
  float f=focal/saturn.z;
  float distanceToBody=sqrt(f*f+1.);
  vec3 camera=vec3(0.,0.,distanceToBody);
@@ -123,9 +128,9 @@ vec3 shadeSaturn(vec2 v,vec3 sky){
  float t=-dot(camera,pole)/(dot(ray,pole)+.000001);
  vec3 point=camera+ray*t;
  float radius=length(point);
- vec3 color=sky;
+ vec3 bodyColor=sky;
  float front=1000.;
- if(dot(v,v)<1.){
+ if(bodyRadius<1.+edgeWidth){
   vec3 n=normalAt(v,f);
   front=length(camera-n);
   vec2 uv=sphereUV(sRot*n);
@@ -134,9 +139,10 @@ vec3 shadeSaturn(vec2 v,vec3 sky){
   float ringR=length(n+lamp*shadowDistance);
   float shade=(shadowDistance>0. && ringR>1.18 && ringR<2.34)?texture(ringMap,vec2((ringR-1.18)/1.16,.5)).a:0.;
   float lit=pow(sat(dot(lamp,n)),.59);
-  color=band*(vec3(.048,.04,.041)+lit*(1.09-.84*shade*(1.-hideRings))*vec3(1.09,1.,.91));
-  color+=vec3(.068,.05,.039)*exp(-abs(dot(pole,n))*3.);
+  bodyColor=band*(vec3(.048,.04,.041)+lit*(1.09-.84*shade*(1.-hideRings))*vec3(1.09,1.,.91));
+  bodyColor+=vec3(.068,.05,.039)*exp(-abs(dot(pole,n))*3.);
  }
+ vec3 color=mix(sky,bodyColor,coverage);
  if(hideRings<.5 && t>0. && t<front && radius>1.18 && radius<2.34){
   vec4 ring=texture(ringMap,vec2((radius-1.18)/1.16,.5));
   float along=dot(point,lamp);
@@ -154,12 +160,15 @@ vec3 atlasBody(vec2 p,vec3 sky){
  v+=pole.xy*dot(pole.xy,v)*flatten/(1.-flatten);
  float r=length(v);
  float edge=r-1.;
+ float edgeWidth=max(.5*fwidth(r),.5/resolution.y);
+ float coverage=1.-smoothstep(1.-edgeWidth,1.+edgeWidth,r);
  float t=clockTime;
  float angle=atan(v.y,v.x);
  if(world==1.){
    float wisps=sin(angle*39.+.6*sin(15.*angle+t*.11)+edge*3.)*.06+.09*sin(angle*9.-.14*t);
    vec3 halo=vec3(1.,.48,.16)*(.65*exp(-abs(edge)*39.)+.26*exp(-abs(edge)*(5.+wisps*12.)));
-   if(r>=1.)return sky+halo;
+   vec3 outsideColor=sky+halo;
+   if(r>=1.+edgeWidth)return outsideColor;
    vec3 n=normalAt(v,focal/atlas.z);
    vec2 uv=sphereUV(atlasRotation*n);
    uv.x+=.00035*t*sq(uv.y-.5);
@@ -167,12 +176,14 @@ vec3 atlasBody(vec2 p,vec3 sky){
    vec3 fire=displayColor(sampleMap(atlasMap,uv));
    float grain=sampleMap(atlasMap,uv*vec2(5.,3.)+vec2(t*.0005,.1)).g;
    float filament=sin(uv.y*1550.+grain*3.+sin(uv.x*150.)*4.+t*.5);
-   return (fire*vec3(1.08,.94,.83)+vec3(.07,.03,.013))*(.78+.16*n.z+.18*grain+.022*filament)+halo*.37;
+   vec3 surfaceColor=(fire*vec3(1.08,.94,.83)+vec3(.07,.03,.013))*(.78+.16*n.z+.18*grain+.022*filament)+halo*.37;
+   return mix(outsideColor,surfaceColor,coverage);
  }
  bool cloud=world==3. && surfaceMode<.5;
  vec3 air=world==2.|| (world==3.&&!cloud)?vec3(0.):world==3.?vec3(.97,.69,.32):world==4.?vec3(.56,.25,.12):world==5.?vec3(.6,.41,.27):vec3(.26,.63,.84);
  float glow=exp(-abs(edge)*(cloud?32.:69.))*(.05+.27*sat(dot(normalize(v+.00001),atlasLight.xy)));
- if(r>=1.)return sky+air*glow;
+ vec3 outsideColor=sky+air*glow;
+ if(r>=1.+edgeWidth)return outsideColor;
  vec3 n=normalAt(v,focal/atlas.z);
  vec3 point=atlasRotation*n;
  vec2 uv=sphereUV(point);
@@ -192,7 +203,8 @@ vec3 atlasBody(vec2 p,vec3 sky){
    albedo=mix(vec3(.79,.61,.37),vec3(1.,.96,.84),.42+.55*vapor+.085*sin(wind.y*50.));
  }else if(world==7.)albedo=mix(albedo,vec3(.55,.77,.86),.48);
  float noon=pow(sat(diffuse),cloud?.39:world>=5.?.5:.64)*smoothstep(-.055,.05,incidence);
- return albedo*(.042+noon*(world==2.?1.6:1.18))+air*(glow+.17*pow(1.-n.z,3.)*sat(incidence+.4));
+ vec3 surfaceColor=albedo*(.042+noon*(world==2.?1.6:1.18))+air*(glow+.17*pow(1.-n.z,3.)*sat(incidence+.4));
+ return mix(outsideColor,surfaceColor,coverage);
 }
 float bands(float r,float a){
  float phi=a+clockTime*.12/(.05+r*r);
@@ -245,7 +257,13 @@ void main(){
  if(atlas.z>.0001)sky=atlasBody(p,sky);
  if(hole.z>0. && length(lens)<2.)sky=blackHole(lens,sky);
  if(saturn.z>0. && length(p-saturn.xy)<saturn.z*3.)sky=shadeSaturn((p-saturn.xy)/saturn.z,sky);
- if(moon.z>0. && length(p-moon.xy)<moon.z)sky=shadeMoon((p-moon.xy)/moon.z,moon.z);
+ if(moon.z>0.){
+  vec2 moonPosition=(p-moon.xy)/moon.z;
+  float radius=length(moonPosition);
+  float edgeWidth=max(.5*fwidth(radius),.5/resolution.y);
+  float coverage=1.-smoothstep(1.-edgeWidth,1.+edgeWidth,radius);
+  if(coverage>0.)sky=mix(sky,shadeMoon(moonPosition,moon.z),coverage);
+ }
  if(earth.z>.0001)sky=shadeEarth(p,sky);
  if(showAxis>.5 && subject.z>.001){
   vec2 local=(p-subject.xy)/subject.z;

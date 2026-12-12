@@ -69,6 +69,7 @@ export function direct(
     originZoom = 1;
   let resizePending = false,
     dpr = 1,
+    minDpr = 1,
     slow = 0,
     fast = 0,
     staticView = "",
@@ -117,7 +118,9 @@ export function direct(
       w = innerWidth;
       h = innerHeight;
       ratio = w / h;
-      dpr = Math.min(devicePixelRatio, 1.65, Math.sqrt(2800000 / (w * h)));
+      const pixelBudgetDpr = Math.sqrt(2800000 / (w * h));
+      minDpr = Math.min(1, pixelBudgetDpr);
+      dpr = Math.max(minDpr, Math.min(devicePixelRatio, 1.65, pixelBudgetDpr));
       size();
     }
     stops = sections.map((s) =>
@@ -675,8 +678,8 @@ export function direct(
     if (elapsed > 0.001 && elapsed < 0.6 && !reduced && !idle) {
       slow = elapsed > 0.029 ? slow + 1 : Math.max(0, slow - 1);
       fast = elapsed < 0.019 ? fast + 1 : 0;
-      if (slow >= 14 && dpr > 0.6) {
-        dpr = Math.max(0.6, dpr * 0.78);
+      if (slow >= 14 && dpr > minDpr) {
+        dpr = Math.max(minDpr, dpr * 0.78);
         resizePending = true;
         slow = fast = 0;
       }
