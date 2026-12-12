@@ -54,10 +54,8 @@ vec3 shadeEarth(vec2 p,vec3 sky){
  float distanceFromSun=(direction.x-.155)*earth.z;
  float warm=exp(-abs(distanceFromSun)*6.)*dawn;
  vec3 blue=vec3(.11,.45,1.);
- float edgeWidth=max(.5*fwidth(r),.5/resolution.y);
- float coverage=1.-smoothstep(1.-edgeWidth,1.+edgeWidth,r);
- vec3 surfaceColor=sky;
- if(r<1.+edgeWidth){
+ vec3 color=sky;
+ if(r<1.){
   vec3 n=normalAt(v,f);
   vec3 axis=eRot*n;
   vec2 uv=sphereUV(axis);
@@ -84,18 +82,18 @@ vec3 shadeEarth(vec2 p,vec3 sky){
   float city=sat((night.r-night.b*.63-.026)*1.52);
   vec3 lights=vec3(1.,.55,.19)*pow(city,1.14)*2.15+vec3(.18,.34,.46)*pow(city,3.);
   nightside+=lights*(1.-clouds*.52)*(1.-grazing*.64);
-  surfaceColor=mix(nightside,day,noon);
-  surfaceColor+=brightness*vec3(.045,.20,.49)*exp(air*.59);
-  surfaceColor+=vec3(.13,.36,.72)*exp(air*2.75)*brightness;
-  surfaceColor+=vec3(.65,.56,.41)*warm*grazing*grazing*(.33+cloudShape);
+  color=mix(nightside,day,noon);
+  color+=brightness*vec3(.045,.20,.49)*exp(air*.59);
+  color+=vec3(.13,.36,.72)*exp(air*2.75)*brightness;
+  color+=vec3(.65,.56,.41)*warm*grazing*grazing*(.33+cloudShape);
   float pin=length(axis-marker)*earth.z*resolution.y;
   if(marker!=vec3(0.) && pin<10.){
-   surfaceColor*=.23;
-   surfaceColor+=vec3(1.,.8,.47)*(1.-smoothstep(2.,3.,pin)+exp(-sq(pin-7.)));
+   color*=.23;
+   color+=vec3(1.,.8,.47)*(1.-smoothstep(2.,3.,pin)+exp(-sq(pin-7.)));
   }
+ }else{
+  color+=brightness*(blue*.46*exp(-air*1.48)+vec3(.04,.15,.38)*exp(-air*.29));
  }
- vec3 atmosphereColor=sky+brightness*(blue*.46*exp(-air*1.48)+vec3(.04,.15,.38)*exp(-air*.29));
- vec3 color=mix(atmosphereColor,surfaceColor,coverage);
  color+=brightness*vec3(.47,.77,1.)*exp(-abs(air)*6.);
  color=mix(color,vec3(.99,.76,.47)+vec3(.51,.45,.41)*exp(-abs(air)),warm*exp(-abs(air)*.4));
  vec2 delta=p-(earth.xy+earth.z*vec2(.155,.9879));
