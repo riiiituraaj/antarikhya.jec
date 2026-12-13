@@ -378,6 +378,13 @@ export function direct(
     prior = now;
     const reduced = settings.reduce,
       amount = reduced ? 1 : 1 - Math.exp(-9 * dt);
+    // Keep the viewer's crisp limb at its native floor. Allow the original
+    // journey's lower budget while motion is slow on software renderers.
+    const floor = settings.body || reduced ? minDpr : Math.min(minDpr, 0.6);
+    if (dpr < floor) {
+      dpr = floor;
+      resizePending = true;
+    }
     if (resizePending) {
       size();
       resizePending = false;
@@ -678,8 +685,8 @@ export function direct(
     if (elapsed > 0.001 && elapsed < 0.6 && !reduced && !idle) {
       slow = elapsed > 0.029 ? slow + 1 : Math.max(0, slow - 1);
       fast = elapsed < 0.019 ? fast + 1 : 0;
-      if (slow >= 14 && dpr > minDpr) {
-        dpr = Math.max(minDpr, dpr * 0.78);
+      if (slow >= 14 && dpr > floor) {
+        dpr = Math.max(floor, dpr * 0.78);
         resizePending = true;
         slow = fast = 0;
       }

@@ -39,22 +39,38 @@ export function createRenderer(
   gl: WebGL2RenderingContext,
   refresh: () => void,
 ) {
-  const program = gl.createProgram()!;
-  for (const [kind, src] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(kind)!;
-    gl.shaderSource(shader, src);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader) || "Shader error");
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
+  // Keep the seven additional materials out of the opening GPU program.
+  // Both variants use the same texture slots and rendering context.
+  function compile(atlas: boolean) {
+    const program = gl.createProgram()!;
+    for (const [kind, src] of [
+      [gl.VERTEX_SHADER, vertex],
+      [
+        gl.FRAGMENT_SHADER,
+        atlas
+          ? fragment.replace(
+              "#version 300 es",
+              "#version 300 es\n#define ATLAS",
+            )
+          : fragment,
+      ],
+    ] as const) {
+      const shader = gl.createShader(kind)!;
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw Error(gl.getShaderInfoLog(shader) || "Shader error");
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+      throw Error(gl.getProgramInfoLog(program) || "Link error");
+    return program;
   }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(program) || "Link error");
+  const journey = compile(false);
+  let expanded: WebGLProgram | undefined;
+  let program = journey;
   gl.useProgram(program);
   const slots = [
     "dayMap",
@@ -74,6 +90,7 @@ export function createRenderer(
   const maxSamples = aniso
     ? Math.min(4, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))
     : 1;
+  const maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
   let samples = maxSamples;
   const loaded = new Set<number>(),
     pending = new Set<string>();
@@ -197,12 +214,10 @@ export function createRenderer(
   }
   function prepare(id: Body, high: boolean) {
     if (isExtra(id)) {
+      if (id === "venus") load(2);
       desired = id;
       const width =
-        high &&
-        id !== "uranus" &&
-        id !== "neptune" &&
-        gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096
+        high && id !== "uranus" && id !== "neptune" && maxSize >= 4096
           ? 4096
           : 2048;
       if (resident === id + "-" + width) return true;
@@ -229,6 +244,15 @@ export function createRenderer(
   }
   const uniforms = new Map<string, WebGLUniformLocation | null>();
   function draw(frame: Record<string, number | number[]>) {
+    const next = frame.world ? (expanded ??= compile(true)) : journey;
+    if (next !== program) {
+      program = next;
+      gl.useProgram(program);
+      uniforms.clear();
+      slots.forEach((name, i) =>
+        gl.uniform1i(gl.getUniformLocation(program, name), i),
+      );
+    }
     const target = frame.quality ? maxSamples : 1;
     if (aniso && samples !== target) {
       samples = target;
@@ -267,7 +291,8 @@ export function createRenderer(
       maps.clear();
       gl.deleteSync(fence);
       textures.forEach((t) => gl.deleteTexture(t));
-      gl.deleteProgram(program);
+      gl.deleteProgram(journey);
+      if (expanded) gl.deleteProgram(expanded);
     },
   };
 }

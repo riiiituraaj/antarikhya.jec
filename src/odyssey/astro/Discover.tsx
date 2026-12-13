@@ -3,7 +3,14 @@ import { names, solarBodies, type Body, type Solar } from "../scene";
 import { profiles } from "./profiles";
 import { references, satellites } from "./references";
 import { missions } from "./missions";
-import { facts, readings, verified, weight, ratio } from "./measurements";
+import {
+  facts,
+  giant,
+  readings,
+  verified,
+  weight,
+  ratio,
+} from "./measurements";
 import { Phase, Seasons, Section } from "./Diagrams";
 export function Picker({
   id,
@@ -177,7 +184,9 @@ export default function Discover({
         "Discovery",
         "Structure",
         "Atmosphere",
-        ...(id === "sun" ? ["Photosphere"] : ["Geology", "Orbit & rotation"]),
+        ...(id === "sun"
+          ? ["Photosphere"]
+          : [giant(id) ? "Below the clouds" : "Geology", "Orbit & rotation"]),
         ...(id === "moon"
           ? ["Lunar phases"]
           : id !== "sun"
@@ -195,6 +204,7 @@ export default function Discover({
     Atmosphere: p.weather,
     Accretion: p.weather,
     Geology: p.terrain,
+    "Below the clouds": p.terrain,
     Photosphere: p.terrain,
     Lensing: p.terrain,
     Relativity: p.motion,

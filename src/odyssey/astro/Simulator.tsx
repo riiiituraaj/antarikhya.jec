@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Play,
   Pause,
@@ -109,7 +109,9 @@ export default function Simulator({
     });
     engine.current?.refresh();
   });
-  useEffect(() => {
+  // OrbitControls removes its keyboard listener from canvas.getRootNode().
+  // Dispose before React detaches the host so the root is still the document.
+  useLayoutEffect(() => {
     if (!live) return;
     const system = makeSystem(host.current!, options);
     engine.current = system;
@@ -119,17 +121,26 @@ export default function Simulator({
     };
   }, [options, live]);
   useEffect(() => {
+    if (!playing) return;
     const timer = setInterval(() => {
-      setTime(clock.read(performance.now()));
+      const now = performance.now();
+      const next = clock.read(now);
+      if (
+        (next === MAX && clock.direction > 0) ||
+        (next === MIN && clock.direction < 0)
+      )
+        clock.change(now, { playing: false });
+      setTime(next);
       setPlaying(clock.playing);
     }, 125);
-    return () => {
-      clearInterval(timer);
-      clock.change(performance.now(), { playing: false });
-    };
+    return () => clearInterval(timer);
+  }, [clock, playing]);
+  useEffect(() => {
+    return () => clock.change(performance.now(), { playing: false });
   }, [clock]);
   function change(patch: Parameters<Clock["change"]>[1]) {
     clock.change(performance.now(), patch);
+    setTime(clock.epoch);
     setPlaying(clock.playing);
     setRate(clock.rate);
     setDir(clock.direction);
@@ -162,36 +173,42 @@ export default function Simulator({
       />
       {!live && (
         <div className="staticSystem">
-          <p>Planar view · compressed orbits</p>
+          <p>Planar view · Moon grouped with Earth</p>
           <svg
             viewBox="-22 -22 44 44"
             role="img"
             aria-label="Heliocentric positions projected on the ecliptic"
           >
-            {solarBodies.map((b, i) => {
-              const [x, y] = position(b, d),
-                a = Math.atan2(y, x),
-                r = i * 2;
-              return (
-                <g key={b}>
-                  <circle
-                    fill="none"
-                    stroke="#6782a3"
-                    strokeWidth=".04"
-                    r={r}
-                  />
-                  <text
-                    x={Math.cos(a) * r}
-                    y={-Math.sin(a) * r}
-                    fill="white"
-                    fontSize=".95"
-                    textAnchor="middle"
-                  >
-                    {names[b]}
-                  </text>
-                </g>
-              );
-            })}
+            {solarBodies
+              .filter((b) => b !== "moon")
+              .map((b, i) => {
+                const [x, y] = position(b, d),
+                  a = Math.atan2(y, x),
+                  r = i * 2.3;
+                return (
+                  <g key={b}>
+                    <circle
+                      fill="none"
+                      stroke="#6782a3"
+                      strokeWidth=".04"
+                      r={r}
+                    />
+                    <text
+                      x={Math.cos(a) * r}
+                      y={-Math.sin(a) * r}
+                      fill={
+                        id === b || (id === "moon" && b === "earth")
+                          ? "#ffcc85"
+                          : "white"
+                      }
+                      fontSize="1.28"
+                      textAnchor="middle"
+                    >
+                      {b === "earth" ? "Earth + Moon" : names[b]}
+                    </text>
+                  </g>
+                );
+              })}
           </svg>
         </div>
       )}
@@ -337,9 +354,11 @@ export default function Simulator({
                       </div>
                       <p>
                         Velocity shows heliocentric direction. Gold dots mark
-                        perihelion and aphelion. Tracking follows a moving
-                        centre with a freely rotatable camera. Drag to orbit,
-                        pinch to zoom or right-drag to pan in free view.
+                        perihelion and aphelion. Past path shows the previous
+                        eighth of the selected orbit in gold, clipped at 1800.
+                        The Moon’s path is relative to Earth. Tracking follows a
+                        moving centre with a freely rotatable camera. Drag to
+                        orbit, pinch to zoom or right-drag to pan in free view.
                       </p>
                     </>
                   )}
@@ -364,7 +383,11 @@ export default function Simulator({
                       directions are illustrative. Giant spin rates are
                       representative. Solar illumination is directional in
                       effect with boosted ambient light. Venus uses a surface
-                      illustration and Neptune has enhanced colour.
+                      illustration and Neptune has enhanced colour. Four
+                      comparisons with Horizons gave three-dimensional errors up
+                      to about 70,000 km for the inner planets and 4.4 million
+                      km for the outer planets. Errors at other dates can be
+                      larger.
                     </p>
                     <p>
                       One model year is 365.25 days. At high speeds, fast spin
@@ -401,7 +424,10 @@ export default function Simulator({
                   max="2050-12-31"
                   defaultValue={iso(time).slice(0, 10)}
                   onFocus={() => change({ playing: false })}
-                  onBlur={(e) => seek(e.currentTarget.valueAsNumber)}
+                  onBlur={(e) => {
+                    if (e.currentTarget.value !== iso(time).slice(0, 10))
+                      seek(e.currentTarget.valueAsNumber);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") e.currentTarget.blur();
                   }}

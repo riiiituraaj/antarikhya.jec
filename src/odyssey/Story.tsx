@@ -5,7 +5,6 @@ import {
   Mail,
   Telescope,
   BookOpen,
-  Sparkles,
 } from "lucide-react";
 import { aboutCards } from "@/data/about";
 import { events } from "@/data/events";

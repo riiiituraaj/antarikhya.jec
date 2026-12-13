@@ -919,6 +919,17 @@ button[aria-pressed="true"]:not(.sound),
   height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--still) center/cover;
+  background: var(--still) center / auto 100% no-repeat;
   box-shadow: inset -6vw -2vw 6vw #000b;
+}
+.odyssey[data-poster="sun"]:after {
+  box-shadow: 0 0 45px #ee842255;
+}
+.odyssey[data-view]:not([data-live]):has(.reader):after {
+  transform: translateX(-21vw) scale(.8);
+}
+@media (max-width: 849px) and (max-aspect-ratio: 1.35) {
+  .odyssey[data-view]:not([data-live]):has(.reader):after {
+    transform: translateY(-18dvh) scale(.46);
+  }
 }

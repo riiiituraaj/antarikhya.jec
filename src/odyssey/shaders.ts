@@ -252,7 +252,9 @@ void main(){
  sky+=points;
  sky*=1.-dim*.78;
  sky+=vec3(1.,.74,.46)*focus*(exp(-length(p-vec2(0.,.19))*18.)*.24+exp(-length(p-vec2(0.,.19))*350.)*2.);
+#ifdef ATLAS
  if(atlas.z>.0001)sky=atlasBody(p,sky);
+#endif
  if(hole.z>0. && length(lens)<2.)sky=blackHole(lens,sky);
  if(saturn.z>0. && length(p-saturn.xy)<saturn.z*3.)sky=shadeSaturn((p-saturn.xy)/saturn.z,sky);
  if(moon.z>0.){

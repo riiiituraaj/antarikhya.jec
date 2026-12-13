@@ -20,6 +20,7 @@ export type CameraMode =
 export const overlays = [
   "Names",
   "Orbits",
+  "Past path",
   "Moon orbit",
   "Spin axes",
   "Velocity",
@@ -111,6 +112,13 @@ export function makeSystem(host: HTMLDivElement, state: Opts) {
     return l;
   }
   const measure = line(0xffe5b7, 0.9, [new T.Vector3(), new T.Vector3()]);
+  const trail = line(
+    0xffe3a8,
+    0.95,
+    Array.from({ length: 49 }, () => new T.Vector3()),
+  );
+  trail.frustumCulled = false;
+  let lastTrail = "";
   const entries = solarBodies.map((id) => {
     const url =
       id === "earth"
@@ -397,6 +405,27 @@ export function makeSystem(host: HTMLDivElement, state: Opts) {
     const track = mode === "Track",
       selected = world(id, d),
       r = radius(id);
+    // All samples precede the current date even during reverse playback.
+    // The lunar trace is Earth-relative, like the lunar orbit overlay.
+    trail.visible = layers.includes("Past path") && id !== "sun";
+    const traceKey = id + linear + d;
+    if (trail.visible && id !== "sun" && traceKey !== lastTrail) {
+      const points = trail.geometry.attributes.position;
+      const span = Math.min(d - days(MIN), facts[id].orbit![3] / 8);
+      const earth = world("earth", d);
+      for (let j = 0; j < points.count; j++) {
+        const t = d - (span * j) / (points.count - 1);
+        const p =
+          id === "moon"
+            ? vec(point(orbit("moon", t)))
+                .multiplyScalar(lunarScale)
+                .add(earth)
+            : world(id, t);
+        points.setXYZ(j, p.x, p.y, p.z);
+      }
+      points.needsUpdate = true;
+      lastTrail = traceKey;
+    }
     const target = track ? selected : new T.Vector3();
     const factor = Math.max(1, 1 / camera.aspect);
     const span = (linear ? 31 : 18.7) * Math.max(1, factor * 0.89);
@@ -428,7 +457,11 @@ export function makeSystem(host: HTMLDivElement, state: Opts) {
       lastTarget.copy(target);
     }
     control.enablePan = !track;
-    control.minDistance = track ? r * (id === "saturn" ? 2.7 : 1.38) : 0.00002;
+    control.minDistance = track
+      ? r * (id === "saturn" ? 2.7 : 1.38)
+      : mode === "Free"
+        ? 0.00002
+        : radius("sun") * 1.3;
     if (transition < 1) {
       transition = Math.min(1, transition + dt * 0.83);
       const t = transition ** 2 * (3 - 2 * transition);
@@ -478,8 +511,14 @@ export function makeSystem(host: HTMLDivElement, state: Opts) {
       anchor.scale.setScalar(size);
       const period = facts[body].spin;
       const alias = clock.playing && Math.abs(clock.rate / period) > 3;
+      // The lunar axle already includes the ascending node. Apply only
+      // longitude relative to it, so precession cannot turn the far side in.
       mesh.rotation.y =
-        body === "moon" ? lunarAngle(d) : alias ? 0 : spinAngle(d, period);
+        body === "moon"
+          ? lunarAngle(d) - lunarOrbit.node
+          : alias
+            ? 0
+            : spinAngle(d, period);
       axis.visible = layers.includes("Spin axes");
       path.visible =
         body !== "sun" &&
@@ -569,6 +608,7 @@ export function makeSystem(host: HTMLDivElement, state: Opts) {
       });
       maps.forEach((t) => t.dispose());
       render.dispose();
+      render.forceContextLoss();
       canvas.remove();
       entries.forEach((o) => o.tag.remove());
     },
