@@ -1,4 +1,5 @@
 "use client";
+import { getImageProps } from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
@@ -18,6 +19,13 @@ import { chapters, markers, clamp, type Body, type Settings } from "./scene";
 import { direct } from "./director";
 import Viewer from "./Viewer";
 import Wordmark from "./Wordmark";
+
+const { props: desktopLogo } = getImageProps({
+  src: "/logos/antarikhya_logo_long.PNG",
+  width: 204,
+  height: 68,
+  alt: "",
+});
 
 function useSound() {
   const [enabled, setEnabled] = useState(false);
@@ -173,10 +181,15 @@ export default function Odyssey({
           </a>
           <header className="mast">
             <a aria-label="Antarikhya home" href="#hero" className="brand">
-              <ForumMark />
-              <span>
-                ANTARIKHYA<small>JEC · EST. 2019</small>
-              </span>
+              <picture>
+                <source
+                  media="(width > 860px)"
+                  srcSet={desktopLogo.srcSet}
+                  width={desktopLogo.width}
+                  height={desktopLogo.height}
+                />
+                <ForumMark loading="eager" />
+              </picture>
             </a>
             <nav className="navdock glass" aria-label="Primary">
               {[0, 1, 3, 4, 6, 8].map((i) => (

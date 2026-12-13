@@ -216,6 +216,17 @@ button:active,
   height: auto;
   mix-blend-mode: screen;
 }
+.mast .forum-mark {
+  display: block;
+}
+@media (width > 860px) {
+  .mast .brand {
+    height: 48px;
+  }
+  .mast .forum-mark {
+    width: min(204px, 30vw - 125px);
+  }
+}
 .navdock {
   position: absolute;
   left: 50%;
