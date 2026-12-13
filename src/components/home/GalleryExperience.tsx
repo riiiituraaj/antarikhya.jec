@@ -10,14 +10,13 @@ import {
   GlassToolbar,
 } from "@/components/glass/Glass";
 
-type GalleryCategory = "All" | "Moon" | "Planets" | "Galaxies" | "Observations";
+type GalleryCategory = "All" | "Moon" | "Night sky" | "Observations";
 type GalleryFrame = {
   id: string;
   title: string;
   caption: string;
   category: Exclude<GalleryCategory, "All">;
   image: string;
-  kind: "photo" | "surface";
   alt: string;
 };
 
@@ -25,64 +24,49 @@ const frames: GalleryFrame[] = [
   {
     id: "observers",
     title: "Observing together",
-    caption: "Campus illustration",
+    caption: "Group session",
     category: "Observations",
-    image: "/images/about/observing-night.png",
-    kind: "photo",
-    alt: "Illustration of students gathered at a telescope under the Milky Way",
+    image: "/images/fromthelens/IMG_6952.JPG.jpeg",
+    alt: "A group gathered around a telescope, silhouetted against the sky",
   },
   {
-    id: "milky-way",
-    title: "The Milky Way",
-    caption: "Night-sky panorama",
-    category: "Galaxies",
-    image: "/textures/sky/milkyway.jpg",
-    kind: "photo",
-    alt: "A panoramic star field along the Milky Way",
+    id: "star-trails",
+    title: "Star trails",
+    caption: "Starlight",
+    category: "Night sky",
+    image: "/images/fromthelens/IMG_6917.JPG.jpeg",
+    alt: "Thin diagonal trails of light across a blue night sky",
   },
   {
-    id: "lunar-surface",
-    title: "Lunar surface",
-    caption: "Lunar surface map",
+    id: "lunar-limb",
+    title: "Lunar rim",
+    caption: "Craters",
     category: "Moon",
-    image: "/textures/moon/moon_4k.webp",
-    kind: "surface",
-    alt: "The local high-resolution lunar surface map",
+    image: "/images/fromthelens/IMG_6914.JPG.jpeg",
+    alt: "A close view of sunlit craters along the curved edge of the Moon",
   },
   {
-    id: "saturn-map",
-    title: "Saturn",
-    caption: "Local planetary texture",
-    category: "Planets",
-    image: "/textures/saturn/saturn.jpg",
-    kind: "surface",
-    alt: "A local texture map for Saturn",
+    id: "crescent",
+    title: "Crescent in blue",
+    caption: "Lunar phases",
+    category: "Moon",
+    image: "/images/fromthelens/IMG_6953.JPG.jpeg",
+    alt: "A blue-tinted crescent Moon with craters visible along the shadow line",
   },
   {
-    id: "earth-map",
-    title: "Earth",
-    caption: "Local daylight texture",
-    category: "Planets",
-    image: "/textures/earth/earth_day.jpg",
-    kind: "surface",
-    alt: "A local daylight texture map for Earth",
-  },
-  {
-    id: "astro-night",
-    title: "Astro Night",
-    caption: "October 2026 · Event artwork",
+    id: "eyepiece",
+    title: "At the eyepiece",
+    caption: "Telescope",
     category: "Observations",
-    image: "/images/events/astro-night.jpg",
-    kind: "photo",
-    alt: "A star-filled sky above the horizon",
+    image: "/images/fromthelens/IMG_6956.JPG.jpeg",
+    alt: "An observer leaning over a telescope beside a sunlit building",
   },
 ];
 
 const filters: GalleryCategory[] = [
   "All",
   "Moon",
-  "Planets",
-  "Galaxies",
+  "Night sky",
   "Observations",
 ];
 
@@ -133,8 +117,7 @@ export default function GalleryExperience() {
               Through our lens.
             </h2>
             <p className="section-intro">
-              Sky photography, illustrations and the planetary maps that power
-              the observatory.
+              Lunar close-ups, star trails and moments at the telescope.
             </p>
           </div>
           <div className="gallery-controls">
@@ -160,42 +143,34 @@ export default function GalleryExperience() {
           </div>
         </div>
 
-        <div className="gallery-grid" aria-live="polite">
+        <div
+          className="gallery-grid"
+          data-filtered={filter !== "All" || undefined}
+          aria-live="polite"
+        >
           {filtered.map((frame, index) => (
             <button
-              className={`gallery-card gallery-card--${frame.id} gallery-card--${frame.kind}`}
+              className="gallery-card"
               type="button"
               key={frame.id}
               onClick={() => setActiveId(frame.id)}
               aria-label={`Open ${frame.title}: ${frame.caption}`}
             >
-              {frame.kind === "photo" ? (
-                <Image
-                  src={frame.image}
-                  alt={frame.alt}
-                  fill
-                  sizes={
-                    index === 0
-                      ? "(max-width: 760px) 100vw, 55vw"
-                      : "(max-width: 760px) 100vw, 25vw"
-                  }
-                />
-              ) : (
-                <Image
-                  className="gallery-orb"
-                  alt=""
-                  width={420}
-                  height={420}
-                  sizes="(max-width: 760px) 42vw, 210px"
-                  src={
-                    frame.category === "Moon"
-                      ? "/textures/moon/lunar-disc.webp"
-                      : frame.id === "earth-map"
-                        ? "/textures/earth/earth-disc.webp"
-                        : "/textures/saturn/saturn-disc.webp"
-                  }
-                />
-              )}
+              <Image
+                src={frame.image}
+                alt={frame.alt}
+                fill
+                style={
+                  frame.id === "crescent"
+                    ? { objectPosition: "50% 83%" }
+                    : undefined
+                }
+                sizes={
+                  filter === "All" && (index === 1 || index === 2)
+                    ? "(max-width: 600px) 90vw, (max-width: 860px) 45vw, (max-width: 1150px) 30vw, 22vw"
+                    : "(max-width: 860px) 90vw, (max-width: 1150px) 60vw, 45vw"
+                }
+              />
               <span className="gallery-card-wash" aria-hidden="true" />
               <span className="gallery-card-meta">
                 <span>
@@ -243,10 +218,7 @@ export default function GalleryExperience() {
                 <X size={18} aria-hidden="true" />
               </GlassIconButton>
             </div>
-            <div
-              key={activeFrame.id}
-              className={`lightbox-image lightbox-image--${activeFrame.kind}`}
-            >
+            <div key={activeFrame.id} className="lightbox-image">
               <Image
                 src={activeFrame.image}
                 alt={activeFrame.alt}
@@ -265,7 +237,7 @@ export default function GalleryExperience() {
                 {String(filtered.length).padStart(2, "0")}
               </span>
             </div>
-            <div className="lightbox-actions">
+            <div className="lightbox-actions" hidden={filtered.length < 2}>
               <GlassIconButton
                 type="button"
                 aria-label="Previous image"

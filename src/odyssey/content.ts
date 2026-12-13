@@ -22,7 +22,7 @@ export const milestones = [
   [
     "2025",
     "Expanding Horizons",
-    "We celebrated Space Day with a quiz and continued our stargazing sessions. A science exhibition and astronomy activities at Technovus, the college’s annual technical festival, brought our work to a wider audience.",
+    "We celebrated Space Day with a quiz and continued our stargazing sessions. Science exhibitions and astronomy activities brought our work to a wider audience.",
   ],
   [
     "2026",

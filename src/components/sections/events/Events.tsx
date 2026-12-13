@@ -13,7 +13,7 @@ export default function Events() {
         <SectionTitle
           eyebrow="FEATURED EVENTS"
           title="Experiences Beyond the Classroom."
-          description="From observation nights to hackathons and technical workshops, Antarikhya brings together students to learn, build and explore."
+          description="From science exhibitions and space talks to stargazing and quizzes, Antarikhya brings students together to learn and explore."
         />
 
         <EventGrid />

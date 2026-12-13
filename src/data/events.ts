@@ -1,20 +1,26 @@
 export const events = [
   {
-    title: "Astro Night",
+    title: "Science Exhibition",
+    category: "Exhibition",
+    image: "/images/about/observing-night.png",
+    date: "2026",
+  },
+  {
+    title: "Space Talk",
+    category: "Talk",
+    image: "/images/about/astronaut.png",
+    date: "2026",
+  },
+  {
+    title: "Stargazing",
     category: "Observation",
     image: "/images/events/astro-night.jpg",
-    date: "October 2026",
+    date: "2026",
   },
   {
-    title: "HackVita 4.0",
-    category: "Hackathon",
-    image: "/images/events/hackvita.jpg",
-    date: "February 2026",
-  },
-  {
-    title: "Rocket Workshop",
-    category: "Workshop",
-    image: "/images/events/rocket.jpg",
-    date: "Coming Soon",
+    title: "Space Quiz",
+    category: "Quiz",
+    image: "/images/about/observing-night.png",
+    date: "2026",
   },
 ];

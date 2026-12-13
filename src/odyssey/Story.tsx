@@ -24,12 +24,7 @@ const activities = [
     "Space Day quiz",
     "A test of our knowledge of space science.",
   ],
-  [
-    "2025",
-    "Technovus",
-    "A science exhibition and astronomy activities at JEC’s annual technical festival.",
-  ],
-  ...events.slice(0, 2).map((e) => [e.date, e.title, e.category]),
+  ...events.map((e) => [e.date, e.title, e.category]),
   ["2024", "Planetarium visit", "Taking astronomy beyond the classroom."],
 ];
 export default function Story() {

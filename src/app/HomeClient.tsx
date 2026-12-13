@@ -124,8 +124,7 @@ export default function HomeClient() {
               Under the <em>same sky.</em>
             </h2>
             <p className="section-intro">
-              Observation nights, workshops and hackathons bring our community
-              together.
+              Exhibitions, talks, stargazing and quizzes bring our community together.
             </p>
           </div>
           <div className="events-layout">
@@ -137,7 +136,7 @@ export default function HomeClient() {
                 sizes="(max-width: 760px) 92vw, 45vw"
               />
               <figcaption>
-                Astro Night <span>Observation</span>
+                {events[0].title} <span>{events[0].category}</span>
               </figcaption>
             </figure>
             <div className="event-list">
